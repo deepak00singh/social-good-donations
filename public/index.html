@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social Good Donations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#0f1020; --bg2:#1a1b3a; --glass:#ffffff10; --glass2:#ffffff18;
+      --text:#e7e7f3; --muted:#b9bbd6; --brand:#5b7cfa; --brand2:#7a5bfa;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+      color:var(--text); background: radial-gradient(1200px 800px at 20% 20%, #23244e 0%, transparent 60%),
+                          radial-gradient(1000px 700px at 80% 80%, #1c2050 0%, transparent 60%),
+                          linear-gradient(160deg,var(--bg1),var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* Glow grid */
+    .grid{
+      position:fixed; inset:0; pointer-events:none; opacity:.18; filter:blur(0.4px);
+      background:
+        linear-gradient(transparent 95%, #ffffff10 95%) 0 0/ 100% 28px,
+        linear-gradient(90deg, transparent 95%, #ffffff0e 95%) 0 0/ 28px 100%;
+    }
+
+    /* Background particles (soft bokeh) */
+    .bokeh{
+      position:fixed; inset:0; overflow:hidden; pointer-events:none;
+    }
+    .bokeh span{
+      position:absolute; width:12px; height:12px; border-radius:50%;
+      background:radial-gradient(#ffffffbb, #ffffff00 70%);
+      animation: floatUp linear infinite; opacity:.14;
+      filter:blur(1px);
+    }
+    @keyframes floatUp{ from{ transform: translateY(40vh); } to{ transform: translateY(-60vh);} }
+
+    /* Characters layer */
+    .chars-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+    .char{
+      position:absolute; bottom:0; width:160px; height:160px;
+      background-position:center; background-repeat:no-repeat; background-size:contain;
+      image-rendering:auto; /* keep them smooth */
+      animation-timing-function: linear; animation-iteration-count: 1;
+      will-change: transform, left, right;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,.45));
+      opacity:.95;
+    }
+    @keyframes moveRight { from{ left:-220px; } to{ left: calc(100% + 220px); } }
+    @keyframes moveLeft  { from{ right:-220px;} to{ right: calc(100% + 220px);} }
+
+    /* Donation card */
+    .wrap{
+      min-height:100svh; display:grid; place-items:center; padding:32px;
+    }
+    .card{
+      width:min(94vw, 680px); padding:36px 32px; border-radius:22px;
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      border:1px solid #ffffff1f; box-shadow:
+        0 10px 40px rgba(0,0,0,.35),
+        inset 0 1px 0 rgba(255,255,255,.15);
+      backdrop-filter: blur(14px);
+    }
+    .title{
+      margin:0 0 22px; text-align:center; font-size:32px; font-weight:800; letter-spacing:.2px;
+      background:linear-gradient(90deg,#fff, #9bb1ff 60%, #e7e7ff); -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .fields{ display:grid; gap:14px; margin:18px 0 8px; }
+    .input{
+      width:100%; padding:14px 14px; border-radius:12px; background:#ffffff12; color:var(--text);
+      border:1px solid #ffffff25; outline:none; font-size:16px;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .input::placeholder{ color:var(--muted) }
+    .input:focus{ border-color:#7da1ff; background:#ffffff1f; box-shadow:0 0 0 4px #7da1ff26; }
+    .btn{
+      width:100%; padding:14px 18px; margin-top:6px; border-radius:12px; border:0; cursor:pointer;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      color:#fff; font-weight:800; font-size:16px; letter-spacing:.2px;
+      box-shadow: 0 10px 30px #5b7cfa55, inset 0 1px 0 #ffffff42;
+      transition: transform .08s ease, box-shadow .15s ease, filter .15s ease;
+    }
+    .btn:hover{ filter:brightness(1.05); box-shadow: 0 14px 34px #5b7cfa66; }
+    .btn:active{ transform: translateY(1px) scale(.998); }
+    .foot{
+      margin-top:10px; text-align:center; font-size:13px; color:var(--muted);
+    }
+    .foot a{ color:#bfc9ff; text-decoration:none; }
+    .foot a:hover{ text-decoration:underline; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .bokeh span, .char{ animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- subtle grid & bokeh -->
+  <div class="grid" aria-hidden="true"></div>
+  <div class="bokeh" aria-hidden="true" id="bokeh"></div>
+
+  <!-- walking anime chars -->
+  <div class="chars-layer" aria-hidden="true" id="charsLayer"></div>
+
+  <!-- donation card -->
+  <main class="wrap">
+    <section class="card">
+      <h1 class="title">Make a Donation 🙌</h1>
+      <form id="donation-form" novalidate>
+        <div class="fields">
+          <input class="input" id="name" type="text" placeholder="Your Name" required />
+          <input class="input" id="email" type="email" placeholder="Your Email" required />
+          <input class="input" id="amount" type="number" inputmode="decimal" min="1" step="1" placeholder="Donation Amount (USD)" required />
+        </div>
+        <button class="btn" type="submit">Donate</button>
+      </form>
+      <p class="foot">Secure payments by Stripe · Thank you for supporting good causes ❤️</p>
+    </section>
+  </main>
+
+  <script>
+    // ===== Background bokeh bubbles =====
+    (function makeBokeh(){
+      const wrap = document.getElementById('bokeh');
+      const N = 24;
+      for(let i=0;i<N;i++){
+        const s = document.createElement('span');
+        const size = 8 + Math.random()*14;
+        s.style.width = size+'px';
+        s.style.height = size+'px';
+        s.style.left = (Math.random()*100)+'%';
+        s.style.animationDuration = (14 + Math.random()*18)+'s';
+        s.style.animationDelay = (-Math.random()*20)+'s';
+        s.style.opacity = 0.08 + Math.random()*0.18;
+        wrap.appendChild(s);
+      }
+    })();
+
+    // ===== Walking anime characters =====
+    const CHAR_IMAGES = [
+      "assets/chars/luffy.gif",
+      "assets/chars/naruto.gif",
+      "assets/chars/itachi.gif",
+      "assets/chars/sasuke.gif",
+      "assets/chars/kakashi.gif",
+      "assets/chars/zoro.gif",
+    ];
+
+    const layer = document.getElementById('charsLayer');
+
+    // Spawn one character with randomized props
+    function spawnChar(){
+      const url = CHAR_IMAGES[Math.floor(Math.random()*CHAR_IMAGES.length)];
+      const el = document.createElement('div');
+      el.className = 'char';
+      el.style.backgroundImage = `url("${url}")`;
+
+      // random lane (height)
+      const lane = 6 + Math.random()*36; // 6% to 42% from bottom
+      el.style.bottom = lane + 'vh';
+
+      // random size
+      const size = 120 + Math.random()*140; // px
+      el.style.width = size+'px';
+      el.style.height = size+'px';
+
+      // direction
+      const dirLeftToRight = Math.random() > 0.5;
+
+      if(dirLeftToRight){
+        el.style.left = '-220px';
+        el.style.animationName = 'moveRight';
+      }else{
+        el.style.right = '-220px';
+        el.style.animationName = 'moveLeft';
+        el.style.transform = 'scaleX(-1)'; // flip to face movement
+      }
+
+      // speed + delay
+      const duration = 18 + Math.random()*18; // 18-36s
+      el.style.animationDuration = duration + 's';
+      el.style.animationDelay = (Math.random()*3)+'s';
+
+      layer.appendChild(el);
+
+      // cleanup after finish
+      const rm = () => el.remove();
+      el.addEventListener('animationend', rm);
+      // fallback cleanup
+      setTimeout(rm, (duration+5)*1000);
+    }
+
+    // Start stream (every 3–6 seconds)
+    spawnChar();
+    setInterval(spawnChar, 3000 + Math.random()*3000);
+
+    // ===== Stripe call (same as earlier) =====
+    const form = document.getElementById("donation-form");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+
+      if(!name || !email || !amount || amount <= 0){
+        alert("Please fill all fields correctly."); return;
+      }
+
+      try {
+        const res = await fetch("/.netlify/functions/create-checkout-session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, amount }),
+        });
+        if (!res.ok) throw new Error("Network response was not ok");
+        const data = await res.json();
+        if (data.url) window.location.href = data.url;
+        else alert("Error: Checkout URL not received.");
+      } catch (err) {
+        console.error(err);
+        alert("Error starting donation: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

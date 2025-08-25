@@ -1,0 +1,21 @@
+{
+	"siteId": "bf67b1c4-c2fe-4520-8a4a-27cbe8a2044d",
+	"geolocation": {
+		"data": {
+			"city": "Agra",
+			"country": {
+				"code": "IN",
+				"name": "India"
+			},
+			"subdivision": {
+				"code": "UP",
+				"name": "Uttar Pradesh"
+			},
+			"timezone": "Asia/Kolkata",
+			"latitude": 27.1823,
+			"longitude": 78.0252,
+			"postalCode": "282007"
+		},
+		"timestamp": 1756047198888
+	}
+}
